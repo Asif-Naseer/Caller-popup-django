@@ -1,0 +1,14 @@
+{
+  "builds": [
+    {
+      "src": "caller_popup/wsgi.py",
+      "use": "@vercel/python"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "caller_popup/wsgi.py"
+    }
+  ]
+}
