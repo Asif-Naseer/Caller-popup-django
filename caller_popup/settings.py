@@ -81,19 +81,23 @@ WSGI_APPLICATION = 'caller_popup.wsgi.application'
 
 
 
-DATABASE_URL = os.environ.get("DATABASE_URL")
+import os
+from urllib.parse import urlparse, parse_qs
 
-if DATABASE_URL:
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+
+if DATABASE_URL.startswith(("postgres://", "postgresql://")):
     parsed = urlparse(DATABASE_URL)
     query = parse_qs(parsed.query)
+    db_name = parsed.path.lstrip("/").split("/")[0]
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": parsed.path.lstrip("/"),
+            "NAME": db_name,
             "USER": parsed.username,
             "PASSWORD": parsed.password,
             "HOST": parsed.hostname,
-            "PORT": parsed.port or "5432",
+            "PORT": str(parsed.port or 5432),
             "CONN_MAX_AGE": 600,
             "OPTIONS": {
                 "sslmode": query.get("sslmode", ["require"])[0],
